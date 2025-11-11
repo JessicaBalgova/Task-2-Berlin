@@ -1,0 +1,193 @@
+---
+title: "Task2.qmd."
+author: "Jessica Balgová"
+format: html
+editor: visual
+---
+# =========================================================
+
+# Task 2: Subsetting & Missing Data in the Mini-Universe "Berlin"
+
+# =========================================================
+
+# ---------------------------------------------------------
+
+# 1.1. Atomic variables
+
+population <- 3769000          # numeric
+avg_temp <- 9.9                # numeric
+area_km2 <- 891.8              # numeric
+tourism_rating <- 9.2          # numeric
+
+num_districts <- 12L           # integer
+num_parks <- 2500L             # integer
+num_universities <- 5L         # integer
+
+has_river <- TRUE              # logical
+is_capital <- TRUE             # logical
+
+city_name <- "Berlin"          # character
+region <- "Berlin-Brandenburg" # character
+nickname <- "The Grey City"    # character
+
+cat(city_name, "is the capital of", region,
+"with population", population, "people and area", area_km2, "km².\n")
+
+# ---------------------------------------------------------
+
+# 1.2. Vectors
+
+numeric_vector <- c(population, avg_temp, area_km2, tourism_rating,
+num_districts, num_parks, num_universities)
+sequence_vector <- seq(5, 95, by = 5)
+set.seed(77)
+logical_vector <- sample(c(TRUE, FALSE), size = 10, replace = TRUE)
+
+# ---------------------------------------------------------
+
+# 1.3. Matrix
+
+set.seed(321)
+berlin_matrix <- matrix(sample(-100:100, 9), nrow = 3, ncol = 3)
+rownames(berlin_matrix) <- c("Mitte", "Kreuzberg", "Charlottenburg")
+colnames(berlin_matrix) <- c("AirQuality", "GreenSpaces", "NoiseLevel")
+
+# ---------------------------------------------------------
+
+# 1.4. List
+
+berlin_list <- list(
+population = population,
+numeric_vector = numeric_vector,
+matrix = berlin_matrix,
+description = "Berlin is a vibrant capital full of history, art, and culture."
+)
+
+# ---------------------------------------------------------
+
+# 1.5. Factor
+
+wealth_levels <- factor(c("medium", "high", "low", "medium", "high", "low"))
+table(wealth_levels)
+
+# ---------------------------------------------------------
+
+# 1.6. Data Frame
+
+districts <- data.frame(
+Name = c("Mitte", "Kreuzberg", "Charlottenburg", "Neukölln", "Prenzlauer Berg", "Spandau"),
+Population_Thousands = c(380, 290, 320, 315, 270, 240),
+By_The_River = c(TRUE, TRUE, FALSE, FALSE, FALSE, TRUE),
+Wealth_Level = wealth_levels
+)
+districts$Density_Index <- districts$Population_Thousands / 50
+districts
+
+# =========================================================
+
+# 2.1. Querying Vectors
+
+# =========================================================
+
+# 2.1.1. Sequence vector
+
+sequence_vector[3]                 # 3rd element
+sequence_vector[2:6]               # elements 2–6
+sequence_vector[sequence_vector > 50]   # values greater than 50
+
+# 2.1.2. Logical vector
+
+logical_vector[logical_vector]     # only TRUE values
+which(logical_vector)              # indices of TRUE values
+
+# =========================================================
+
+# 2.2. Querying the Universe List
+
+# =========================================================
+
+berlin_list$description             # access description
+berlin_list[[3]]                    # access matrix
+berlin_list[[2]][4]                 # 4th element from numeric_vector
+
+# =========================================================
+
+# 2.3. Investigating the Data Frame
+
+# =========================================================
+
+head(districts, 3)                  # first 3 rows
+districts[4, 1]                     # value from 4th row, 1st column
+districts$By_The_River              # column with logical values
+
+# Logical subsetting
+
+df_subset <- districts[districts$Population_Thousands > 300, ]
+df_subset
+
+# %in% subsetting
+
+df_subset_2 <- districts[districts$Wealth_Level %in% c("high", "medium"), ]
+df_subset_2
+
+# =========================================================
+
+# 2.4. Handling Corrupted Data (NA)
+
+# =========================================================
+
+df_corrupted <- districts
+
+# introduce 3 NAs
+
+df_corrupted[2, 2] <- NA
+df_corrupted[4, 3] <- NA
+df_corrupted[6, 4] <- NA
+
+# find NAs
+
+sum(is.na(df_corrupted))
+colSums(is.na(df_corrupted))
+
+# calculate mean ignoring NAs
+
+mean(df_corrupted$Population_Thousands, na.rm = TRUE)
+
+# remove rows with NA
+
+df_clean <- na.omit(df_corrupted)
+df_clean
+
+# =========================================================
+
+# 2.5. Bonus: which()
+
+# =========================================================
+
+highest_pop_index <- which.max(districts$Population_Thousands)
+lowest_pop_index <- which.min(districts$Population_Thousands)
+
+districts[highest_pop_index, ]      # row with highest population
+districts[lowest_pop_index, ]       # row with lowest population
+---
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+## Running Code
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+
+```{r}
+1 + 1
+```
+
+You can add options to executable code like this
+
+```{r}
+#| echo: false
+2 * 2
+```
+
+The `echo: false` option disables the printing of code (only output is displayed).
